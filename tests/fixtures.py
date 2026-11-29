@@ -1,5 +1,4 @@
 """Data-driven test points, found from the model data (no hand-picked coords)."""
-import json
 from pathlib import Path
 
 import numpy as np

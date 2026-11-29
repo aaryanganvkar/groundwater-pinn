@@ -1,0 +1,10 @@
+{
+  "env": { "browser": true, "es2022": true },
+  "parserOptions": { "ecmaVersion": 2022, "sourceType": "module" },
+  "globals": { "L": "readonly", "proj4": "readonly", "turf": "readonly", "Chart": "readonly" },
+  "rules": {
+    "no-unused-vars": ["error", { "args": "none" }],
+    "no-undef": "error",
+    "no-redeclare": "error"
+  }
+}

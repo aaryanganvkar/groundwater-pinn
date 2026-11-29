@@ -1,7 +1,8 @@
-from fastapi.testclient import TestClient
+
 import numpy as np
-import json
-from api.main import app, Z, MONTHS, STUDY, NOTSHOWN, DEPTH, T1
+from fastapi.testclient import TestClient
+
+from api.main import DEPTH, MONTHS, NOTSHOWN, STUDY, T1, app
 
 client = TestClient(app)
 
@@ -104,17 +105,15 @@ def test_edge_nodata():
     # pick a point near edge: find study cell with neighbor outside
     for row in range(323):
         for col in range(271):
-            if STUDY[row,col]==1:
-                # check if any of 8 neighbors outside
-                if row>0 and row<322 and col>0 and col<270:
-                    if (STUDY[row-1,col]==0 or STUDY[row+1,col]==0 or STUDY[row,col-1]==0 or STUDY[row,col+1]==0):
-                        x=484500+col*1000; y=3184500+row*1000
-                        from pyproj import Transformer
-                        lon,lat = Transformer.from_crs("EPSG:32643","EPSG:4326",always_xy=True).transform(x,y)
-                        r=client.get("/api/circle", params={"lat":lat,"lon":lon,"radius_km":5,"month":"2005-01"})
-                        if r.status_code==200 and r.json()["summary"]["no_data_share"]>0:
-                            assert True
-                            return
+            if (STUDY[row,col]==1 and row>0 and row<322 and col>0 and col<270
+                    and (STUDY[row-1,col]==0 or STUDY[row+1,col]==0 or STUDY[row,col-1]==0 or STUDY[row,col+1]==0)):
+                x=484500+col*1000; y=3184500+row*1000
+                from pyproj import Transformer
+                lon,lat = Transformer.from_crs("EPSG:32643","EPSG:4326",always_xy=True).transform(x,y)
+                r=client.get("/api/circle", params={"lat":lat,"lon":lon,"radius_km":5,"month":"2005-01"})
+                if r.status_code==200 and r.json()["summary"]["no_data_share"]>0:
+                    assert True
+                    return
     raise RuntimeError("no edge")
 
 def test_series():
@@ -124,13 +123,13 @@ def test_series():
     d=r.json()
     assert len(d["depth"])==276
     # compare to circle month
-    r2=client.get("/api/circle", params={"lat":lat,"lon":lon,"radius_km":1,"month":MONTHS[5]})
+    client.get("/api/circle", params={"lat":lat,"lon":lon,"radius_km":1,"month":MONTHS[5]})
     # series for cell equals? radius 0 not supported in circle? circle with 1km includes cell; use series value
     # just check finite
     assert not np.isnan(d["depth"][5])
 
 def test_perf():
-    import time, statistics
+    import time
     lat,lon = find_center()
     times=[]
     sizes=[]

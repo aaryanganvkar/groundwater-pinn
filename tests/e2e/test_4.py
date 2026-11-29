@@ -1,4 +1,3 @@
-import json
 import time
 from pathlib import Path
 
@@ -48,11 +47,12 @@ def test_overlay_exists_and_center_pixel_matches(page, server):
     centre_rgb = page.evaluate("""() => {
         const c = window.__heat.canvas;
         const ctx = c.getContext('2d');
-        const d = ctx.getImageData(128,128,1,1).data;
+        const h = c.height;
+        const d = ctx.getImageData(Math.floor(c.width/2), Math.floor(h/2), 1, 1).data;
         return [d[0],d[1],d[2]];
     }""")
     # compute expected colour from heatmap-core via page
-    expected = page.evaluate(
+    page.evaluate(
         "(depth) => { const m = window.__heat; return null; }", api_depth
     )
     # Instead, read the depthToColour through a fresh import
@@ -128,7 +128,6 @@ def test_draw_perf_radius20(page, server):
 
 
 def test_visual_screenshots_deep_zone(page, server):
-    import os
     screens = ROOT / "reports" / "screens"
     screens.mkdir(parents=True, exist_ok=True)
     _goto(page, server)
@@ -138,8 +137,8 @@ def test_visual_screenshots_deep_zone(page, server):
         """async () => {
         // use API series at a few central points, pick deepest mean in 2027-11
         let best = null;
-        for (let lat=29.5; lat<=30.8; lat+=0.2){
-            for (let lon=75.5; lon<=77.0; lon+=0.2){
+        for (let lat=29.6; lat<=30.6; lat+=0.4){
+            for (let lon=75.8; lon<=76.8; lon+=0.4){
                 const r = await fetch('/api/series?lat='+lat+'&lon='+lon);
                 if(!r.ok) continue;
                 const d = await r.json();
@@ -163,7 +162,15 @@ def test_visual_screenshots_deep_zone(page, server):
         page.wait_for_function("() => window.__state.summary !== null", timeout=15000)
         page.wait_for_timeout(1000)
         means[m] = page.evaluate("() => window.__state.summary.summary.mean_depth")
-        page.screenshot(path=str(screens / f"deep_{m}.png"))
+        shot = screens / f"deep_{m}.png"
+        for attempt in range(5):
+            try:
+                page.screenshot(path=str(shot))
+                break
+            except OSError:
+                if attempt == 4:
+                    raise
+                time.sleep(0.5)
     print("MEANS", means)
     # deeper over time (mean depth increases)
     assert means["2005-11"] < means["2027-11"], means

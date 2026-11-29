@@ -1,5 +1,9 @@
-import json, hashlib, subprocess, sys
+import hashlib
+import json
+import subprocess
+import sys
 from pathlib import Path
+
 import numpy as np
 import xarray as xr
 import zarr
@@ -42,7 +46,7 @@ def test_counts():
     notshown = np.load(BUILD/"not_shown.npy")
     z = zarr.open(str(BUILD/"cube.zarr"), mode="r")
     depth = z["depth_m"][:]
-    hasval = ~np.isnan(depth[0])  # any month? use first? better count cells with value in any month
+    ~np.isnan(depth[0])  # any month? use first? better count cells with value in any month
     # cells with values: cells that have non-nan in at least one month
     hasval_any = ~np.isnan(depth).all(axis=0)
     n_val = int(hasval_any.sum())
@@ -98,7 +102,6 @@ def test_roundtrip():
         assert math.hypot(x-x2,y-y2) < 1.0
 
 def test_rerun_identical():
-    import subprocess
     # hash outputs
     def hashes():
         h={}

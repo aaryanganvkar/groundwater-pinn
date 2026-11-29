@@ -1,9 +1,6 @@
-import json
-import time
 
-import pytest
 
-from tests.fixtures import interior_point, outside_point, notshown_point
+from tests.fixtures import interior_point, notshown_point, outside_point
 
 
 def _goto(page, server):
@@ -106,7 +103,7 @@ def test_fast_drag_no_stale_result(page, server):
     page.evaluate("() => { const s=document.getElementById('radius'); for (let r=1;r<=20;r++){ s.value=r; s.dispatchEvent(new Event('input',{bubbles:true})); } }")
     page.wait_for_timeout(1500)
     final_radius = page.evaluate("() => window.__state.summary.summary ? window.__state.radius : -1")
-    summary_radius = page.evaluate("() => window.__state.summary ? window.__state.summary.summary : null")
+    page.evaluate("() => window.__state.summary ? window.__state.summary.summary : null")
     assert final_radius == 20
     assert "mean" in page.evaluate("() => document.getElementById('summary').textContent")
 

@@ -1,11 +1,13 @@
-import json, shutil
+import json
+import shutil
 from pathlib import Path
+
+import geopandas as gpd
 import numpy as np
 import xarray as xr
 import zarr
 from rasterio.features import rasterize
 from rasterio.transform import Affine
-import geopandas as gpd
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data_raw"
@@ -68,7 +70,8 @@ def main():
     z.create_dataset("not_shown", data=notshown, overwrite=True)
 
     # grid.json
-    meta = json.load(open(RAW/"metadata.json"))
+    with open(RAW/"metadata.json") as f:
+        meta = json.load(f)
     months = [str(t)[:7] for t in ds.time.values.astype("datetime64[M]")]
     kind_map = meta["time"]["kind"]
     month_list = [{"month":m, "kind": kind_map.get(m,"estimate")} for m in months]

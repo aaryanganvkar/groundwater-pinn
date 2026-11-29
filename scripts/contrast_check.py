@@ -1,4 +1,7 @@
 """Contrast checks per PRD section 6. Run: python scripts/contrast_check.py"""
+import sys
+
+
 def srgb_to_lin(c):
     c = c / 255.0
     return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
@@ -29,4 +32,4 @@ for name, fg, bg in pairs:
     print(f"{status} {name}: {fg} on {bg} = {c:.2f}:1")
 
 print("ALL PASS" if ok else "SOME FAILED")
-exit(0 if ok else 1)
+sys.exit(0 if ok else 1)

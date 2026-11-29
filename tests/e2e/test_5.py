@@ -1,4 +1,3 @@
-import json
 from pathlib import Path
 
 from tests.fixtures import interior_point

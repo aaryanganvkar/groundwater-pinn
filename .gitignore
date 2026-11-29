@@ -1,6 +1,12 @@
 .venv/
 data_build/
-reports/stage_*_tests.txt
+node_modules/
 __pycache__/
 *.pyc
-
+.pytest_cache/
+.vitest-cache/
+node_modules/.vite/
+*.egg-info/
+dist/
+build/
+reports/resume_*.txt

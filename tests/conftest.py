@@ -38,20 +38,20 @@ def server():
             with urllib.request.urlopen(base + "/api/meta", timeout=1) as r:
                 if r.status == 200:
                     break
-        except Exception:
+        except OSError:
             time.sleep(0.25)
     else:
         proc.terminate()
         try:
             err = proc.stderr.read().decode(errors="replace")
-        except Exception:
+        except OSError:
             err = ""
         raise RuntimeError("server did not start: " + err[-2000:])
     yield base
     proc.terminate()
     try:
         proc.wait(timeout=10)
-    except Exception:
+    except subprocess.TimeoutExpired:
         proc.kill()
 
 

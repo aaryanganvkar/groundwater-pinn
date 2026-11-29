@@ -1,5 +1,6 @@
-import json, time
+import json
 from pathlib import Path
+
 import numpy as np
 import zarr
 from fastapi import FastAPI, HTTPException, Query
@@ -52,12 +53,14 @@ def meta():
 
 @app.get("/api/circle")
 def circle(lat: float = Query(...), lon: float = Query(...), radius_km: float = Query(...), month: str = Query(...)):
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        raise HTTPException(status_code=400, detail="lat/lon out of range")
     if radius_km < 1 or radius_km > 20:
         raise HTTPException(status_code=400, detail="radius must be 1..20 km")
     mi = month_index(month)
     x,y = T1.transform(lon,lat)
-    col = int(round((x - 484500.0)/1000.0))
-    row = int(round((y - 3184500.0)/1000.0))
+    col = round((x - 484500.0)/1000.0)
+    row = round((y - 3184500.0)/1000.0)
     if not (0 <= row < 323 and 0 <= col < 271) or not STUDY[row,col]:
         raise HTTPException(status_code=400, detail="click outside study area")
     if NOTSHOWN[row,col]:
@@ -81,9 +84,9 @@ def circle(lat: float = Query(...), lon: float = Query(...), radius_km: float = 
     # valid cells: study, not notshown, not nan, within margin
     valid = mask_window_study & (~mask_window_notshown) & (~np.isnan(depth_window)) & (dist <= margin)
     # dropped count: study cells in window within margin that are notshown or nan
-    dropped = int(((mask_window_study & (dist <= margin) & (mask_window_notshown | np.isnan(depth_window))).sum()))
+    dropped = int((mask_window_study & (dist <= margin) & (mask_window_notshown | np.isnan(depth_window))).sum())
     inside_mask = valid & (dist <= r_m)
-    margin_mask = valid & (dist > r_m)
+    valid & (dist > r_m)
     # build arrays
     rows_idx, cols_idx = np.where(valid)
     rows_idx = rows_idx + r0
@@ -110,7 +113,7 @@ def circle(lat: float = Query(...), lon: float = Query(...), radius_km: float = 
         mean_r = float(inside_ranges.mean())
     else:
         mean_d=min_d=max_d=mean_r=0.0
-    zones_present = sorted(set(int(zonel[i]) for i in range(len(zonel)) if inside_list[i]))
+    zones_present = sorted({int(zonel[i]) for i in range(len(zonel)) if inside_list[i]})
     # valid area approx
     valid_cells_inside = int(inside_mask.sum())
     circle_area = np.pi*r_m*r_m
@@ -139,9 +142,11 @@ def circle(lat: float = Query(...), lon: float = Query(...), radius_km: float = 
 
 @app.get("/api/series")
 def series(lat: float = Query(...), lon: float = Query(...), radius_km: float = Query(0)):
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        raise HTTPException(status_code=400, detail="lat/lon out of range")
     x,y = T1.transform(lon,lat)
-    col = int(round((x - 484500.0)/1000.0))
-    row = int(round((y - 3184500.0)/1000.0))
+    col = round((x - 484500.0)/1000.0)
+    row = round((y - 3184500.0)/1000.0)
     if not (0 <= row < 323 and 0 <= col < 271) or not STUDY[row,col]:
         raise HTTPException(status_code=400, detail="click outside study area")
     if NOTSHOWN[row,col]:
@@ -181,4 +186,5 @@ def series(lat: float = Query(...), lon: float = Query(...), radius_km: float = 
 
 
 from fastapi.staticfiles import StaticFiles
+
 app.mount("/", StaticFiles(directory=str(ROOT/"web"), html=True), name="static")

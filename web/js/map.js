@@ -1,4 +1,4 @@
-import { getMeta, getCircle } from './api.js';
+import { getCircle } from './api.js';
 import { parseHash, serializeHash, DEFAULTS } from './state.js';
 
 const REGION = { south: 28.814, north: 31.653, west: 74.895, east: 77.592 };

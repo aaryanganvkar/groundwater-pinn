@@ -3,7 +3,6 @@ import { buildPanel } from './panel.js';
 import { createHeatmap } from './heatmap.js';
 import { createLayers } from './layers.js';
 import { downloadCsv, shareLink } from './share.js';
-import { getCircle } from './api.js';
 
 let toastTimer = null;
 function toast(msg) {
