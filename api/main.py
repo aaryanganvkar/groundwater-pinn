@@ -26,7 +26,8 @@ SPREAD = Z["spread_m"]
 
 T1 = Transformer.from_crs("EPSG:4326","EPSG:32643",always_xy=True)
 
-MONTHS = [m["month"] for m in GRID["months"]]
+from fastapi.staticfiles import StaticFiles
+app.mount("/", StaticFiles(directory=str(ROOT/"web"), html=True), name="static")
 KIND = {m["month"]:m["kind"] for m in GRID["months"]}
 MONTH_INDEX = {m:i for i,m in enumerate(MONTHS)}
 

@@ -1,0 +1,2 @@
+export function parseHash(h){ const p=new URLSearchParams(h.replace(/^#/,'')); return {lat:p.get('lat'),lon:p.get('lon'),radius:p.get('radius'),month:p.get('month')}; }
+export function serializeHash(s){ return `#lat=${s.lat}&lon=${s.lon}&radius=${s.radius}&month=${s.month}`; }
