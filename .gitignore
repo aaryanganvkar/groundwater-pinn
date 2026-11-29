@@ -1,0 +1,6 @@
+.venv/
+data_build/
+reports/stage_*_tests.txt
+__pycache__/
+*.pyc
+
