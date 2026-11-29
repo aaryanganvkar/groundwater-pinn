@@ -1,6 +1,6 @@
 import { buildCellMap, bilinearAt, nearestAt, depthToColour, makeProj4 } from './heatmap-core.js';
 
-const SIZE = 256;
+const SIZE = 128;
 const OPACITY = 0.75;
 
 export function createHeatmap(map, proj4lib) {

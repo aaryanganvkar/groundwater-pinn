@@ -27,10 +27,12 @@ body {
   background: var(--main);
   color: var(--bg);
   padding: 10px 16px;
-  font-weight: 600;
-  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   flex: 0 0 auto;
 }
+#header-title { font-weight: 600; font-size: 16px; }
 
 #app {
   flex: 1 1 auto;
@@ -49,12 +51,22 @@ body {
   overflow-y: auto;
 }
 
+#footer {
+  background: var(--main);
+  color: var(--bg);
+  font-size: 11px;
+  padding: 6px 16px;
+  flex: 0 0 auto;
+}
+
 .control { margin-bottom: 18px; }
 .control-label { font-size: 13px; color: var(--text-2); }
 .control-value { float: right; font-size: 13px; font-weight: 600; }
 .control-meta { font-size: 12px; color: var(--text-2); margin-top: 4px; }
 
 .slider { width: 100%; accent-color: var(--accent); }
+.slider:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 .select {
   width: 100%;
   margin-top: 6px;
@@ -63,6 +75,7 @@ body {
   background: #fff;
   color: var(--main);
 }
+.select:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .badge {
   display: inline-block;
@@ -104,6 +117,7 @@ body {
 .leaflet-container { background: var(--bg); }
 
 .toggle { accent-color: var(--accent); }
+.toggle:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .legend { margin: 12px 0; }
 .legend-title { font-size: 12px; color: var(--text-2); }
@@ -125,7 +139,13 @@ body {
 }
 .card.accuracy { background: var(--accent-soft); font-size: 12px; }
 
-.about-btn {
+.chart-wrap { margin: 12px 0; }
+.chart-wrap canvas { width: 100% !important; }
+
+.layer-toggles { display: flex; flex-direction: column; gap: 4px; margin: 12px 0; }
+
+.btn-row { display: flex; gap: 8px; margin: 12px 0; }
+.about-btn, .action-btn {
   background: var(--accent);
   color: var(--on-accent);
   border: none;
@@ -133,7 +153,8 @@ body {
   cursor: pointer;
   font-size: 13px;
 }
-.about-btn:hover { background: var(--accent-hover); }
+.about-btn:hover, .action-btn:hover { background: var(--accent-hover); }
+.about-btn:focus, .action-btn:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .about-panel {
   margin-top: 10px;
@@ -145,3 +166,30 @@ body {
 .about-panel h3 { margin: 0 0 6px 0; font-size: 13px; }
 .about-panel ul { padding-left: 18px; margin: 6px 0; }
 .about-panel .attrib { color: var(--text-2); font-size: 11px; }
+
+.state-msg {
+  padding: 12px;
+  background: var(--accent-soft);
+  border: 1px solid var(--line);
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+#error { background: #fff; }
+
+@media (max-width: 768px) {
+  #app { flex-direction: column; }
+  #map { flex: 1 1 auto; height: 50vh; }
+  #panel {
+    width: 100%;
+    flex: 0 0 auto;
+    max-height: 50vh;
+    border-left: none;
+    border-top: 1px solid var(--line);
+    padding: 12px;
+  }
+  #footer { font-size: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

@@ -8,14 +8,28 @@
 <link rel="stylesheet" href="/css/theme.css">
 </head>
 <body>
-<div id="header">Groundwater Level Map</div>
+<div id="header">
+  <span id="header-title">Groundwater Level Map</span>
+  <button id="about-btn" class="about-btn" aria-label="About this map">About</button>
+</div>
 <div id="app">
   <div id="map"></div>
-  <div id="panel"></div>
+  <div id="panel">
+    <div id="loading" class="state-msg" style="display:none">Loading…</div>
+    <div id="error" class="state-msg" style="display:none">
+      <span id="error-text"></span>
+      <button id="retry-btn" class="about-btn">Retry</button>
+    </div>
+    <div id="about-panel" class="about-panel" style="display:none"></div>
+  </div>
+</div>
+<div id="footer">
+  model forecast-v1 · model estimate, not measured data · &copy; OpenStreetMap contributors
 </div>
 <script src="/vendor/leaflet.js"></script>
 <script src="/vendor/proj4.js"></script>
 <script src="/vendor/turf.js"></script>
+<script src="/vendor/chart.umd.js"></script>
 <script src="/js/main.js" type="module"></script>
 </body>
 </html>

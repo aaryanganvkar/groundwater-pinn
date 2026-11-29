@@ -159,18 +159,25 @@ def series(lat: float = Query(...), lon: float = Query(...), radius_km: float = 
                 if np.hypot(cx-x,cy-y)<=r_m and STUDY[rr,cc] and not NOTSHOWN[rr,cc]:
                     rows.append(rr); cols.append(cc)
         cells=list(zip(rows,cols))
-    depths=[]; ranges=[]
-    for mi in range(276):
-        darr = np.asarray(DEPTH[mi], dtype=np.float32)
-        rarr = np.asarray(RANGE[mi], dtype=np.float32)
-        vals=[darr[rr,cc] for rr,cc in cells]
-        rs=[rarr[rr,cc] for rr,cc in cells]
-        valid=[(not np.isnan(v)) for v in vals]
-        vs=[v for v,ok in zip(vals,valid) if ok]
-        rrs=[r for r,ok in zip(rs,valid) if ok]
-        depths.append(float(np.mean(vs)) if vs else float('nan'))
-        ranges.append(float(np.mean(rrs)) if rrs else float('nan'))
-    return {"depth":depths,"range90":ranges,"months":MONTHS}
+    if not cells:
+        return {"depth":[float('nan')]*276,"range90":[float('nan')]*276,"months":MONTHS}
+    rr_arr = np.array([c[0] for c in cells])
+    cc_arr = np.array([c[1] for c in cells])
+    # orthogonal selection: all months x the chosen rows x the chosen cols
+    dsub = np.asarray(DEPTH.get_orthogonal_selection((slice(None), rr_arr, cc_arr)), dtype=np.float32)
+    rsub = np.asarray(RANGE.get_orthogonal_selection((slice(None), rr_arr, cc_arr)), dtype=np.float32)
+    # dsub shape (276, ncells) when rows==cols length; if duplicates, take diagonal
+    if dsub.ndim == 3:
+        # orthogonal gives (276, nrr, ncc); pick matching pairs
+        dsub = dsub[np.arange(276)[:,None], np.arange(len(cells))[None,:], np.arange(len(cells))[None,:]]
+        rsub = rsub[np.arange(276)[:,None], np.arange(len(cells))[None,:], np.arange(len(cells))[None,:]]
+    valid = ~np.isnan(dsub)
+    depths = np.where(valid, dsub, np.nan)
+    ranges = np.where(valid, rsub, np.nan)
+    with np.errstate(invalid='ignore'):
+        mean_d = np.nanmean(depths, axis=1)
+        mean_r = np.nanmean(ranges, axis=1)
+    return {"depth":mean_d.tolist(),"range90":mean_r.tolist(),"months":MONTHS}
 
 
 from fastapi.staticfiles import StaticFiles
