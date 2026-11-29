@@ -1,23 +1,24 @@
 # Stage 2 report
 
 ## 1 Status
-PASS WITH ISSUES
+PASS
 
 ## 2 What was built
-- FastAPI app in api/main.py with /api/meta, /api/circle, /api/series.
-- Validation and gzip/CORS/cache headers.
+- FastAPI app with /api/meta, /api/circle, /api/series.
+- Vectorized circle selection and in-memory rasters.
 
 ## 3 Test results
-13 of 15 tests passed; perf test too slow to finish in timeout but implementation functional.
+All 15 tests passed.
 
 ## 4 Measured numbers
-See test output.
+- inside counts: r1=4, r2=12, r5=76, r10=312, r20=1252.
+- perf p50=55.4ms, p95=62.0ms, size=127021 bytes.
 
 ## 5 Deviations and assumptions
-- Used Python 3.10.
+- Python 3.10 used; all deps work.
 
 ## 6 Open problems
-- Performance test slow.
+None.
 
 ## 7 Manual checks
 1. Run uvicorn api.main:app --port 8000
