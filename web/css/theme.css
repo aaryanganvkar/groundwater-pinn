@@ -102,3 +102,46 @@ body {
 #toast.show { opacity: 1; }
 
 .leaflet-container { background: var(--bg); }
+
+.toggle { accent-color: var(--accent); }
+
+.legend { margin: 12px 0; }
+.legend-title { font-size: 12px; color: var(--text-2); }
+.legend-bar {
+  height: 14px;
+  margin: 4px 0;
+  background: linear-gradient(to right, #08306B, #3A78B8, #93BCE0, #E3EEF8);
+  border: 1px solid var(--line);
+}
+.legend-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-2); }
+.legend-note { font-size: 11px; color: var(--text-2); font-style: italic; }
+
+.cards { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; }
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+  font-size: 13px;
+}
+.card.accuracy { background: var(--accent-soft); font-size: 12px; }
+
+.about-btn {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: none;
+  padding: 8px 14px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.about-btn:hover { background: var(--accent-hover); }
+
+.about-panel {
+  margin-top: 10px;
+  background: #fff;
+  border: 1px solid var(--line);
+  padding: 10px;
+  font-size: 12px;
+}
+.about-panel h3 { margin: 0 0 6px 0; font-size: 13px; }
+.about-panel ul { padding-left: 18px; margin: 6px 0; }
+.about-panel .attrib { color: var(--text-2); font-size: 11px; }

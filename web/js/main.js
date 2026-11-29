@@ -1,5 +1,6 @@
 import { createMap, loadStudyArea, pointInStudy, createState, placeMarkerAndCircle, clearMarkerAndCircle, updateHash, fetchCircle, parseHash } from './map.js';
 import { buildPanel } from './panel.js';
+import { createHeatmap } from './heatmap.js';
 
 let toastTimer = null;
 function toast(msg) {
@@ -9,21 +10,6 @@ function toast(msg) {
   t.classList.add('show');
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
-}
-
-function summaryText(d) {
-  const s = d.summary;
-  const zones = (s.zones && s.zones.length) ? s.zones.join(', ') : 'none';
-  return [
-    'month ' + s.month + ' (' + s.kind + ')',
-    'mean ' + s.mean_depth.toFixed(2) + ' m',
-    'min  ' + s.min_depth.toFixed(2) + ' m',
-    'max  ' + s.max_depth.toFixed(2) + ' m',
-    'range90 +/- ' + s.mean_range90.toFixed(2) + ' m',
-    'zones ' + zones,
-    'cells ' + s.inside_count,
-    'no-data share ' + (s.no_data_share * 100).toFixed(0) + '%',
-  ].join('\n');
 }
 
 async function main() {
@@ -38,23 +24,34 @@ async function main() {
   const meta = await (await fetch('/api/meta')).json();
   window.__meta = meta;
 
+  const heat = createHeatmap(map, proj4);
+  window.__heat = heat;
+
   const debounced = debounce(() => doFetch(), 300);
 
   const panel = buildPanel(meta, st, {
     onRadius() { placeMarkerAndCircle(map, st, st.lat, st.lon, st.radius); updateHash(st); debounced(); },
     onMonth() { updateHash(st); debounced(); },
+    onRaw(v) { heat.setRaw(v); if (st.summary) redrawHeat(); },
   });
   window.__panel = panel;
 
+  function redrawHeat() {
+    if (!st.summary) return;
+    heat.draw(st.summary, st.lat, st.lon, st.radius);
+  }
+
   function doFetch() {
+    if (!st.marker) return; // no point yet
     if (st.controller) st.controller.abort();
     st.controller = new AbortController();
     const my = st.controller;
     fetchCircle(st, my.signal).then(d => {
       if (my.signal.aborted) return;
       st.summary = d;
-      panel.setSummary(summaryText(d));
+      panel.setCards(d);
       panel.setCellCount(d.summary.inside_count);
+      redrawHeat();
     }).catch(e => {
       if (my.signal.aborted) return;
       toast(e.message || 'request failed');

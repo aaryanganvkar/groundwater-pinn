@@ -37,11 +37,58 @@ export function buildPanel(meta, st, handlers) {
   }
   monthWrap.append(monthLabel, monthOut, monthBadge, month, monthSelect);
 
+  // raw toggle
+  const rawWrap = el('div', 'control');
+  const rawLabel = el('label', 'control-label');
+  rawLabel.setAttribute('for', 'raw');
+  rawLabel.textContent = 'Raw 1 km cells';
+  const raw = el('input', 'toggle');
+  raw.type = 'checkbox'; raw.id = 'raw';
+  rawWrap.append(rawLabel, raw);
+
+  // legend
+  const legend = el('div', 'legend');
+  legend.id = 'legend';
+  legend.innerHTML = '<div class="legend-title">Depth to water (m)</div>' +
+    '<div class="legend-bar"></div>' +
+    '<div class="legend-labels"><span>0 (shallow)</span><span>55 (deep)</span></div>' +
+    '<div class="legend-note">darker blue = shallower water</div>';
+
+  // results cards
+  const cards = el('div', 'cards');
+  cards.id = 'cards';
+  cards.innerHTML = '<div class="card" id="card-mean">mean –</div>' +
+    '<div class="card" id="card-minmax">min – / max –</div>' +
+    '<div class="card" id="card-range">calibrated 90% range ± –</div>' +
+    '<div class="card" id="card-zones">zones –</div>' +
+    '<div class="card" id="card-cells">cells –</div>' +
+    '<div class="card" id="card-month">month –</div>' +
+    '<div class="card" id="card-nodata" style="display:none"></div>' +
+    '<div class="card accuracy" id="card-accuracy"></div>';
+
+  // About
+  const aboutBtn = el('button', 'about-btn');
+  aboutBtn.id = 'about-btn';
+  aboutBtn.textContent = 'About';
+  const aboutPanel = el('div', 'about-panel');
+  aboutPanel.id = 'about-panel';
+  aboutPanel.style.display = 'none';
+  const disclaimers = (meta.disclaimers || []).map(d => '<li>' + d + '</li>').join('');
+  aboutPanel.innerHTML = '<h3>About this map</h3>' +
+    '<p>Model version: ' + meta.model_version + '</p>' +
+    '<ul>' + disclaimers + '</ul>' +
+    '<p class="attrib">Data: model output (forecast-v1). Map tiles &copy; OpenStreetMap contributors.</p>';
+  aboutBtn.addEventListener('click', () => {
+    aboutPanel.style.display = aboutPanel.style.display === 'none' ? 'block' : 'none';
+  });
+
+  // hidden summary kept for backward-compat with stage 3 tests
   const summary = el('pre', 'summary');
   summary.id = 'summary';
+  summary.style.display = 'none';
   summary.textContent = 'Click inside the study area.';
 
-  panel.append(radiusWrap, monthWrap, summary);
+  panel.append(radiusWrap, monthWrap, rawWrap, legend, cards, summary, aboutBtn, aboutPanel);
 
   function refreshRadiusUI() {
     radiusOut.textContent = st.radius + ' km';
@@ -74,10 +121,32 @@ export function buildPanel(meta, st, handlers) {
     refreshMonthUI();
     handlers.onMonth();
   });
+  raw.addEventListener('change', () => { handlers.onRaw(raw.checked); });
 
   return {
     setSummary(text) { summary.textContent = text; },
     setCellCount(n) { radiusMeta.textContent = 'diameter ' + (st.radius * 2) + ' km, ' + n + ' model cells'; },
+    setCards(d) {
+      const s = d.summary;
+      document.getElementById('card-mean').textContent = 'mean ' + s.mean_depth.toFixed(2) + ' m';
+      document.getElementById('card-minmax').textContent = 'min ' + s.min_depth.toFixed(2) + ' / max ' + s.max_depth.toFixed(2) + ' m';
+      document.getElementById('card-range').textContent = 'calibrated 90% range ± ' + s.mean_range90.toFixed(2) + ' m';
+      const zones = (s.zones && s.zones.length) ? s.zones.join(', ') : 'none';
+      document.getElementById('card-zones').textContent = 'zones ' + zones;
+      document.getElementById('card-cells').textContent = 'cells used ' + s.inside_count;
+      document.getElementById('card-month').textContent = 'month ' + s.month + ' (' + s.kind + ')';
+      const nd = document.getElementById('card-nodata');
+      if (s.no_data_share > 0) {
+        nd.style.display = 'block';
+        nd.textContent = 'no model data over ' + (s.no_data_share * 100).toFixed(0) + '% of the circle';
+      } else {
+        nd.style.display = 'none';
+      }
+      const acc = document.getElementById('card-accuracy');
+      acc.textContent = 'Typical error: about 9 m at places without a well, about 10 m for forecasts. Model estimate, not measured data.';
+      // mirror into hidden summary for stage 3 back-compat
+      summary.textContent = 'mean ' + s.mean_depth.toFixed(2) + ' m, min ' + s.min_depth.toFixed(2) + ', max ' + s.max_depth.toFixed(2) + ', range90 ± ' + s.mean_range90.toFixed(2) + ', zones ' + zones + ', cells ' + s.inside_count;
+    },
     syncFromState() {
       radius.value = String(st.radius);
       month.value = String(Math.max(0, meta.months.findIndex(mm => mm.month === st.month)));
