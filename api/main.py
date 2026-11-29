@@ -26,8 +26,7 @@ SPREAD = Z["spread_m"]
 
 T1 = Transformer.from_crs("EPSG:4326","EPSG:32643",always_xy=True)
 
-from fastapi.staticfiles import StaticFiles
-app.mount("/", StaticFiles(directory=str(ROOT/"web"), html=True), name="static")
+MONTHS = [m["month"] for m in GRID["months"]]
 KIND = {m["month"]:m["kind"] for m in GRID["months"]}
 MONTH_INDEX = {m:i for i,m in enumerate(MONTHS)}
 
@@ -172,3 +171,7 @@ def series(lat: float = Query(...), lon: float = Query(...), radius_km: float = 
         depths.append(float(np.mean(vs)) if vs else float('nan'))
         ranges.append(float(np.mean(rrs)) if rrs else float('nan'))
     return {"depth":depths,"range90":ranges,"months":MONTHS}
+
+
+from fastapi.staticfiles import StaticFiles
+app.mount("/", StaticFiles(directory=str(ROOT/"web"), html=True), name="static")

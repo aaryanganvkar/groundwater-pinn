@@ -7,12 +7,15 @@
     "test": "tests"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "vitest run"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
+  "devDependencies": {
+    "vitest": "^2.1.0"
+  },
   "dependencies": {
     "@turf/turf": "^7.4.0",
     "leaflet": "^1.9.4",
